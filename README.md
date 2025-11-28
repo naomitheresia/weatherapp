@@ -80,21 +80,6 @@ Untuk mengganti API Key:
 
 ---
 
-## 📷 Screenshot Tampilan
-
-Letakkan screenshot Anda pada folder:
-
-```
-/tampilan/Screenshot 2025-11-28 170305.png
-/tampilan/Screenshot 2025-11-28 170329.png
-```
-
-Tambahkan pada laporan sebagai:
-
-- **Gambar 1. Tampilan Aplikasi**
-- **Gambar 2. Hasil Pencarian Cuaca**
-
----
 
 ## 📚 Konteks Praktikum  
 Dokumentasi ini merupakan bagian dari:
@@ -111,4 +96,4 @@ Materi mencakup:
 ---
 
 ## 👤 Pembuat  
-Nama: *[Naomi Theresia. S]*  
+Nama: *Naomi Theresia. S*  
