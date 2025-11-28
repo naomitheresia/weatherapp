@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "soft-green": {
+                50: "#E8F5E9",
+                100: "#C8E6C9",
+                200: "#A5D6A7",
+                300: "#81C784",
+                400: "#66BB6A",
+                500: "#7FB069",
+                600: "#5A8F57",
+                700: "#4A7C59",
+                800: "#2C5530",
+                900: "#1B5E20",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+
+  <body
+    class="bg-gradient-to-br from-soft-green-50 to-soft-green-100 dark:from-gray-900 dark:to-gray-800 min-h-screen"
+  >
+    <div class="container mx-auto px-4 py-6 max-w-7xl">
+      <!-- HEADER -->
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mb-6">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+          <h1
+            class="text-3xl font-bold text-soft-green-600 dark:text-soft-green-200 flex items-center gap-3"
+          >
+            <svg
+              class="w-10 h-10"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"
+              ></path>
+            </svg>
+            Weather Dashboard
+          </h1>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              onclick="refreshWeather()"
+              id="refreshBtn"
+              class="bg-soft-green-500 hover:bg-soft-green-600 dark:bg-soft-green-600 dark:hover:bg-soft-green-700 text-white px-4 py-2 rounded-lg transition-all duration-300 flex items-center gap-2 disabled:bg-soft-green-200 disabled:cursor-not-allowed"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                ></path>
+              </svg>
+              Refresh
+            </button>
+
+            <button
+              onclick="toggleUnit()"
+              id="unitToggle"
+              class="bg-soft-green-500 hover:bg-soft-green-600 dark:bg-soft-green-600 dark:hover:bg-soft-green-700 text-white px-4 py-2 rounded-lg transition-all duration-300"
+            >
+              °C / °F
+            </button>
+
+            <button
+              onclick="toggleTheme()"
+              id="themeToggle"
+              class="bg-soft-green-500 hover:bg-soft-green-600 dark:bg-soft-green-600 dark:hover:bg-soft-green-700 text-white px-4 py-2 rounded-lg transition-all duration-300 flex items-center gap-2"
+            >
+              <svg
+                class="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                ></path>
+              </svg>
+              Theme
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mb-6">
+        <h3
+          class="text-xl font-semibold text-soft-green-600 dark:text-soft-green-200 mb-4 flex items-center gap-2"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+            ></path>
+          </svg>
+          Search Location
+        </h3>
+
+        <div class="relative">
+          <input
+            type="text"
+            class="w-full px-4 py-3 pr-24 border-2 border-soft-green-200 rounded-lg focus:outline-none focus:border-soft-green-500 focus:ring-2 focus:ring-soft-green-200 bg-soft-green-50 dark:bg-slate-700 text-gray-800 dark:text-gray-100 transition-all"
+            id="cityInput"
+            placeholder="Enter city name (e.g., Jakarta, London, New York)"
+            onkeyup="handleSearch(event)"
+          />
+
+          <button
+            onclick="searchWeather()"
+            class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-soft-green-500 hover:bg-soft-green-600 text-white px-4 py-2 rounded-lg transition-all flex items-center gap-1"
+          >
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              ></path>
+            </svg>
+            Search
+          </button>
+
+          <div
+            id="autocompleteResults"
+            class="hidden absolute z-50 w-full bg-white dark:bg-slate-700 border-2 border-soft-green-200 dark:border-slate-600 border-t-0 rounded-b-lg max-h-48 overflow-y-auto shadow-lg"
+          ></div>
+        </div>
+
+        <div id="statusMessage"></div>
+        <div id="favoriteCities" class="mt-4 flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="loadingIndicator" class="hidden text-center py-12">
+        <div
+          class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-soft-green-200 border-t-soft-green-500"
+        ></div>
+        <p class="text-soft-green-600 text-lg mt-4">Loading weather data...</p>
+      </div>
+
+      <div id="weatherDashboard" class="hidden">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6 mb-6">
+          <h3
+            class="text-xl font-semibold text-soft-green-600 mb-4 pb-3 border-b-2 border-soft-green-200 flex items-center gap-2"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+              ></path>
+            </svg>
+            Current Weather
+          </h3>
+
+          <div class="flex flex-wrap justify-between items-center gap-6">
+            <div class="flex items-center gap-6">
+              <div>
+                <div
+                  class="text-6xl font-bold text-soft-green-500 dark:text-soft-green-200 flex items-center gap-3"
+                  id="currentTemp"
+                >
+                  <span id="currentTempValue">--°</span>
+                  <span id="currentEmoji" class="text-4xl"></span>
+                </div>
+
+                <div class="flex items-center gap-3 mt-2">
+                  <div
+                    class="text-lg text-soft-green-700 dark:text-soft-green-200"
+                    id="locationInfo"
+                  >
+                    --
+                  </div>
+                  <button
+                    id="favToggleBtn"
+                    onclick="toggleFavorite()"
+                    class="ml-2 text-soft-green-600 dark:text-soft-green-200 bg-soft-green-100 dark:bg-slate-700 hover:bg-soft-green-200 dark:hover:bg-slate-600 rounded-full w-8 h-8 flex items-center justify-center"
+                  >
+                    <span id="favIcon">☆</span>
+                  </button>
+                </div>
+                <div
+                  class="text-sm text-gray-500 dark:text-gray-300 mt-1"
+                  id="lastUpdate"
+                >
+                  Last updated: --
+                </div>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <h2
+                class="text-2xl font-semibold text-soft-green-600 dark:text-soft-green-200"
+                id="weatherCondition"
+              >
+                --
+              </h2>
+              <p class="text-soft-green-700 mt-2">
+                Feels like:
+                <span id="feelsLike" class="font-semibold">--°</span>
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-6"
+          >
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Humidity
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="humidity"
+              >
+                --%
+              </div>
+            </div>
+
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Wind Speed
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="windSpeed"
+              >
+                -- km/h
+              </div>
+            </div>
+
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Wind Direction
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="windDir"
+              >
+                --
+              </div>
+            </div>
+
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Visibility
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="visibility"
+              >
+                -- km
+              </div>
+            </div>
+
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Pressure
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="pressure"
+              >
+                -- mb
+              </div>
+            </div>
+
+            <div
+              class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center"
+            >
+              <div
+                class="text-soft-green-700 dark:text-soft-green-200 text-sm mb-1"
+              >
+                Cloud Cover
+              </div>
+              <div
+                class="text-2xl font-bold text-soft-green-800 dark:text-soft-green-200"
+                id="cloudCover"
+              >
+                --%
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          // === API KEY ===
+          const API_KEY = "zY0uwgqn5Wz0seI96FfLQvdMDSOvj3hH";
+          const BASE_URL = "https://api.tomorrow.io/v4/timelines";
+
+          let currentUnit = "metric";
+          let currentCity = "Jakarta";
+          let updateInterval;
+          let favoriteCities = [];
+
+          const popularCities = [
+            "Jakarta",
+            "Bandung",
+            "Surabaya",
+            "Medan",
+            "Semarang",
+            "Makassar",
+            "Palembang",
+            "Tangerang",
+            "Depok",
+            "Bekasi",
+            "London",
+            "New York",
+            "Tokyo",
+            "Paris",
+            "Sydney",
+            "Dubai",
+            "Singapore",
+            "Bangkok",
+            "Seoul",
+            "Mumbai",
+          ];
+
+          const weatherStatusMap = {
+            1000: { text: "Sunny — Clear Skies", emoji: "☀️" },
+            1100: { text: "Mostly Clear — Light Clouds", emoji: "🌤️" },
+            1101: { text: "Partly Cloudy — Some Clouds", emoji: "⛅" },
+            1102: { text: "Mostly Cloudy — Thick Clouds", emoji: "☁️" },
+            1001: { text: "Cloudy — Overcast", emoji: "☁️" },
+
+            2000: { text: "Fog — Low Visibility", emoji: "🌫️" },
+            2100: { text: "Light Fog — Reduced Visibility", emoji: "🌫️" },
+
+            4000: { text: "Light Drizzle — Slight Rain", emoji: "🌦️" },
+            4001: { text: "Rain — Moderate Intensity", emoji: "🌧️" },
+            4200: { text: "Light Rain — Drizzling", emoji: "🌦️" },
+            4201: { text: "Heavy Rain — Strong Intensity", emoji: "🌧️" },
+
+            5000: { text: "Snow — Steady Snowfall", emoji: "❄️" },
+            5001: { text: "Flurries — Light Snow", emoji: "❄️" },
+            5100: { text: "Light Snow — Small Flurries", emoji: "❄️" },
+            5101: { text: "Heavy Snow — Intense Snowfall", emoji: "❄️" },
+
+            6000: { text: "Freezing Drizzle — Icy Drops", emoji: "🌨️" },
+            6001: { text: "Freezing Rain — Ice Forming", emoji: "🌨️" },
+            6200: { text: "Light Freezing Rain — Cold Rain", emoji: "🌨️" },
+            6201: { text: "Heavy Freezing Rain — Hazardous Ice", emoji: "🌨️" },
+
+            8000: { text: "Thunderstorm — Lightning & Rain", emoji: "⛈️" },
+          };
+
+          window.addEventListener("load", () => {
+            loadFavorites();
+            loadThemePreference();
+            document.getElementById("cityInput").value = currentCity;
+            searchWeather();
+            startAutoUpdate();
+          });
+
+          function handleSearch(event) {
+            const input = event.target.value.toLowerCase();
+            const results = document.getElementById("autocompleteResults");
+
+            if (input.length < 2) return results.classList.add("hidden");
+            if (event.key === "Enter") return searchWeather();
+
+            const matches = popularCities.filter((c) =>
+              c.toLowerCase().includes(input)
+            );
+
+            results.innerHTML = matches
+              .map(
+                (city) =>
+                  `<div onclick="selectCity('${city}')" class="px-4 py-3 hover:bg-soft-green-50 cursor-pointer">${city}</div>`
+              )
+              .join("");
+
+            results.classList.remove("hidden");
+          }
+
+          function selectCity(city) {
+            document.getElementById("cityInput").value = city;
+            document
+              .getElementById("autocompleteResults")
+              .classList.add("hidden");
+            searchWeather();
+          }
+
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".relative"))
+              document
+                .getElementById("autocompleteResults")
+                .classList.add("hidden");
+          });
+
+          async function searchWeather() {
+            const city = document.getElementById("cityInput").value.trim();
+            if (!city) return showMessage("Please enter a city name", "error");
+            currentCity = city;
+            fetchWeather(city);
+          }
+
+          async function getCoordinates(city) {
+            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
+              city
+            )}&count=1`;
+
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (!data.results || data.results.length === 0)
+              throw new Error("City not found");
+
+            return {
+              lat: data.results[0].latitude,
+              lon: data.results[0].longitude,
+            };
+          }
+
+          async function fetchWeather(city) {
+            showLoading(true);
+            clearMessage();
+
+            try {
+              const { lat, lon } = await getCoordinates(city);
+
+              const fields = [
+                "temperature",
+                "temperatureApparent",
+                "humidity",
+                "windSpeed",
+                "windDirection",
+                "pressureSeaLevel",
+                "visibility",
+                "cloudCover",
+                "weatherCode",
+              ];
+
+              const url =
+                `${BASE_URL}?apikey=${API_KEY}` +
+                `&location=${lat},${lon}` +
+                `&fields=${fields.join(",")}` +
+                `&timesteps=current,1d` +
+                `&units=${currentUnit}`;
+
+              const res = await fetch(url);
+              if (!res.ok) throw new Error("API Error: " + res.status);
+              const json = await res.json();
+
+              const current = json.data.timelines[0].intervals[0].values;
+              const forecast = json.data.timelines[1].intervals.slice(0, 5);
+
+              displayCurrentWeather(city, current);
+              displayForecast(forecast);
+
+              showMessage(`Weather data loaded for ${city}`, "success");
+            } catch (err) {
+              console.error(err);
+              showMessage(err.message, "error");
+            }
+
+            showLoading(false);
+          }
+
+          function displayCurrentWeather(city, w) {
+            const code = weatherStatusMap[w.weatherCode] || {
+              text: "Clear Weather",
+              emoji: "🌤️",
+            };
+
+            const unitSymbol = currentUnit === "metric" ? "°C" : "°F";
+            const temp =
+              currentUnit === "metric"
+                ? w.temperature
+                : (w.temperature * 9) / 5 + 32;
+            const feels =
+              currentUnit === "metric"
+                ? w.temperatureApparent
+                : (w.temperatureApparent * 9) / 5 + 32;
+
+            document.getElementById("currentTempValue").textContent =
+              Math.round(temp) + unitSymbol;
+
+            document.getElementById("feelsLike").textContent =
+              Math.round(feels) + unitSymbol;
+
+            document.getElementById("locationInfo").textContent = city;
+
+            document.getElementById("weatherCondition").textContent = code.text;
+
+            document.getElementById("currentEmoji").textContent = code.emoji;
+
+            document.getElementById("humidity").textContent = w.humidity + "%";
+            document.getElementById("windSpeed").textContent =
+              Math.round(w.windSpeed) +
+              (currentUnit === "metric" ? " km/h" : " mph");
+            document.getElementById("windDir").textContent =
+              w.windDirection + "°";
+            document.getElementById("visibility").textContent =
+              w.visibility + " km";
+            document.getElementById("pressure").textContent =
+              w.pressureSeaLevel + " mb";
+            document.getElementById("cloudCover").textContent =
+              w.cloudCover + "%";
+
+            document.getElementById("lastUpdate").textContent =
+              "Last updated: " + new Date().toLocaleString("en-US");
+
+            document
+              .getElementById("weatherDashboard")
+              .classList.remove("hidden");
+          }
+
+          function displayForecast(days) {
+            const grid = document.getElementById("forecastGrid");
+            grid.innerHTML = "";
+
+            for (let i = 0; i < 5; i++) {
+              let item = days && days[i];
+              let w;
+              let startTime;
+
+              if (item) {
+                w = item.values;
+                startTime = item.startTime;
+              } else if (days && days.length > 0) {
+                w = days[0].values;
+
+                const d = new Date(days[0].startTime);
+                d.setDate(d.getDate() + i + 1);
+                startTime = d.toISOString();
+              } else {
+                w = { temperature: 20 };
+                const d = new Date();
+                d.setDate(d.getDate() + i + 1);
+                startTime = d.toISOString();
+              }
+
+              const code = (w && weatherStatusMap[w.weatherCode]) || {
+                text: "Clear Weather",
+                emoji: "🌤️",
+              };
+
+              const date = new Date(startTime);
+              const dayName = date.toLocaleDateString("en-US", {
+                weekday: "long",
+              });
+              const dateLabel = date.toLocaleDateString("en-GB"); // dd/mm/yyyy format
+
+              const rawTemp = Math.round(w.temperature || (w.temp ?? 0));
+              const temp =
+                currentUnit === "metric"
+                  ? rawTemp
+                  : Math.round((rawTemp * 9) / 5 + 32);
+
+              grid.innerHTML += `
+      <div class="bg-soft-green-50 dark:bg-slate-700 p-4 rounded-xl text-center hover:scale-105 transition">
+        <div class="font-bold text-soft-green-700 dark:text-soft-green-200 mb-1">${dayName}</div>
+        <div class="text-xs text-gray-600 dark:text-gray-300 mb-2">${dateLabel}</div>
+        <div class="text-5xl my-3">${code.emoji}</div>
+        <div class="text-sm text-soft-green-600 dark:text-soft-green-200 mb-2">${
+          code.text
+        }</div>
+        <div class="font-semibold">${temp}${
+                currentUnit === "metric" ? "°C" : "°F"
+              }</div>
+      </div>
+    `;
+            }
+          }
+
+          function toggleUnit() {
+            currentUnit = currentUnit === "metric" ? "imperial" : "metric";
+            localStorage.setItem("unit", currentUnit);
+            const btn = document.getElementById("unitToggle");
+            btn.textContent = currentUnit === "metric" ? "°C / °F" : "°F / °C";
+
+            if (currentCity) fetchWeather(currentCity);
+          }
+
+          function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle("dark");
+            localStorage.setItem(
+              "theme",
+              html.classList.contains("dark") ? "dark" : "light"
+            );
+          }
+
+          function loadThemePreference() {
+            const t = localStorage.getItem("theme");
+            if (t === "dark") document.documentElement.classList.add("dark");
+
+            const savedUnit = localStorage.getItem("unit");
+            if (savedUnit) {
+              currentUnit = savedUnit;
+              const btn = document.getElementById("unitToggle");
+              if (btn)
+                btn.textContent =
+                  currentUnit === "metric" ? "°C / °F" : "°F / °C";
+            }
+
+            loadFavorites();
+          }
+
+          function refreshWeather() {
+            if (currentCity) fetchWeather(currentCity);
+          }
+
+          function startAutoUpdate() {
+            updateInterval = setInterval(refreshWeather, 5 * 60 * 1000);
+          }
+
+          function showLoading(show) {
+            const load = document.getElementById("loadingIndicator");
+            const dash = document.getElementById("weatherDashboard");
+
+            if (show) {
+              load.classList.remove("hidden");
+              dash.classList.add("hidden");
+            } else {
+              load.classList.add("hidden");
+            }
+
+            document.getElementById("refreshBtn").disabled = show;
+          }
+
+          function showMessage(msg, type) {
+            const div = document.getElementById("statusMessage");
+            const colors = {
+              success: "bg-green-100 border-green-500 text-green-800",
+              error: "bg-red-100 border-red-500 text-red-800",
+              info: "bg-blue-100 border-blue-500 text-blue-800",
+            };
+
+            div.innerHTML = `
+    <div class="${colors[type]} border-l-4 p-4 rounded mt-4">
+      ${msg}
+    </div>
+  `;
+
+            setTimeout(() => (div.innerHTML = ""), 5000);
+          }
+
+          function clearMessage() {
+            document.getElementById("statusMessage").innerHTML = "";
+          }
+
+          function loadFavorites() {
+            try {
+              const saved = localStorage.getItem("favoriteCities");
+              if (saved) favoriteCities = JSON.parse(saved);
+            } catch (e) {
+              favoriteCities = [];
+            }
+            displayFavorites();
+            updateFavButton();
+          }
+
+          function saveFavorites() {
+            localStorage.setItem(
+              "favoriteCities",
+              JSON.stringify(favoriteCities)
+            );
+            displayFavorites();
+          }
+
+          function displayFavorites() {
+            const container = document.getElementById("favoriteCities");
+            if (!container) return;
+            if (!favoriteCities || favoriteCities.length === 0) {
+              container.innerHTML =
+                '<p class="text-soft-green-700 text-sm">No favorite cities yet.</p>';
+              return;
+            }
+            container.innerHTML = favoriteCities
+              .map(
+                (c) => `
+              <button onclick="selectCity('${c}')" class="bg-soft-green-100 hover:bg-soft-green-500 hover:text-white text-soft-green-800 px-4 py-2 rounded-full transition-all duration-300 flex items-center gap-2">
+                ${c}
+                <span onclick="event.stopPropagation(); removeFavorite('${c}')" class="ml-2 bg-soft-green-600 hover:bg-soft-green-700 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">×</span>
+              </button>
+            `
+              )
+              .join("");
+          }
+
+          function toggleFavorite() {
+            const city =
+              currentCity || document.getElementById("cityInput").value.trim();
+            if (!city) return showMessage("No city to favorite", "info");
+            if (favoriteCities.includes(city)) {
+              removeFavorite(city);
+              showMessage(`${city} removed from favorites`, "success");
+            } else {
+              favoriteCities.push(city);
+              saveFavorites();
+              showMessage(`${city} added to favorites`, "success");
+            }
+            updateFavButton();
+          }
+
+          function removeFavorite(city) {
+            favoriteCities = favoriteCities.filter((c) => c !== city);
+            saveFavorites();
+            updateFavButton();
+          }
+
+          function updateFavButton() {
+            const btnIcon = document.getElementById("favIcon");
+            const city =
+              currentCity || document.getElementById("cityInput").value.trim();
+            if (!btnIcon) return;
+            if (city && favoriteCities.includes(city))
+              btnIcon.textContent = "★";
+            else btnIcon.textContent = "☆";
+          }
+        </script>
+        <!-- 5-Day Forecast Card -->
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-lg p-6">
+          <h3
+            class="text-xl font-semibold text-soft-green-600 dark:text-soft-green-200 mb-4 pb-3 border-b-2 border-soft-green-200 dark:border-slate-700 flex items-center gap-2"
+          >
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              ></path>
+            </svg>
+            5-Day Forecast
+          </h3>
+          <div
+            id="forecastGrid"
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
